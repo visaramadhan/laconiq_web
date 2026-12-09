@@ -2,24 +2,69 @@ import React, { useState } from 'react';
 import { Menu, MessageSquare, X } from 'lucide-react';
 import { LaconiqLogo } from '../LaconiqLogo';
 import { buildWhatsAppUrl } from '../../data/laconiqData';
+import { useLanguage } from '../../i18n/LanguageProvider';
+import type { LS } from '../../i18n/types';
 
 interface NavbarProps {
   onOpenAuditModal: (contextNote?: string) => void;
 }
 
-const NAV_LINKS = [
-  { href: '#masalah-solusi', label: 'Masalah & Solusi' },
-  { href: '#cara-kerja', label: 'Cara Kerja' },
-  { href: '#simulasi', label: 'Simulasi Fitur' },
-  { href: '#harga', label: 'Paket Harga' },
-  { href: '#faq', label: 'FAQ' },
+const NAV_LINKS: { href: string; label: LS }[] = [
+  { href: '#masalah-solusi', label: { id: 'Masalah & Solusi', en: 'Problem & Solution' } },
+  { href: '#cara-kerja', label: { id: 'Cara Kerja', en: 'How It Works' } },
+  { href: '#simulasi', label: { id: 'Simulasi Fitur', en: 'Feature Estimator' } },
+  { href: '#harga', label: { id: 'Paket Harga', en: 'Pricing' } },
+  { href: '#portofolio', label: { id: 'Portofolio', en: 'Portfolio' } },
+  { href: '#faq', label: { id: 'FAQ', en: 'FAQ' } },
 ];
 
+const COPY: Record<string, LS> = {
+  brandHome: { id: 'LACONIQ Beranda', en: 'LACONIQ Home' },
+  mainNav: { id: 'Navigasi Utama', en: 'Main Navigation' },
+  mobileNav: { id: 'Navigasi Mobile', en: 'Mobile Navigation' },
+  openMenu: { id: 'Buka menu navigasi', en: 'Open navigation menu' },
+  closeMenu: { id: 'Tutup menu navigasi', en: 'Close navigation menu' },
+  auditCta: { id: 'Audit Sistem Gratis', en: 'Free System Audit' },
+  whatsappCta: { id: 'Konsultasi via WhatsApp', en: 'Consult via WhatsApp' },
+  langGroup: { id: 'Pilih bahasa', en: 'Select language' },
+};
+
+const LangToggle: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const { lang, setLang } = useLanguage();
+  return (
+    <div
+      role="group"
+      aria-label={COPY.langGroup[lang]}
+      className={`inline-flex items-center p-0.5 rounded-lg border border-[#334155] bg-[#0F172A] ${className}`}
+    >
+      {(['id', 'en'] as const).map((code) => {
+        const isActive = lang === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            onClick={() => setLang(code)}
+            aria-pressed={isActive}
+            className={`px-2.5 py-1 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+              isActive ? 'bg-[#10B981] text-[#0F172A]' : 'text-slate-300 hover:text-[#F8FAFC]'
+            }`}
+          >
+            {code.toUpperCase()}
+          </button>
+        );
+      })}
+    </div>
+  );
+};
+
 export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
+  const { lang } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const whatsappHref = buildWhatsAppUrl(
-    'Halo Tim LACONIQ, saya tertarik konsultasi mengenai sewa tim IT berlangganan untuk bisnis kami.'
+    lang === 'en'
+      ? 'Hello LACONIQ team, I am interested in consulting about a dedicated tech team subscription for our business.'
+      : 'Halo Tim LACONIQ, saya tertarik konsultasi mengenai sewa tim IT berlangganan untuk bisnis kami.'
   );
 
   return (
@@ -28,7 +73,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
         {/* Zone 1: Brand Wordmark */}
         <a
           href="#top"
-          aria-label="LACONIQ Beranda"
+          aria-label={COPY.brandHome[lang]}
           className="inline-flex items-center focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#10B981] rounded-md shrink-0"
         >
           <LaconiqLogo variant="full" size={36} />
@@ -36,8 +81,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
 
         {/* Zone 2: Primary Navigation Links */}
         <nav
-          aria-label="Navigasi Utama"
-          className="hidden xl:flex items-center gap-7 text-sm font-medium text-slate-300"
+          aria-label={COPY.mainNav[lang]}
+          className="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-300"
         >
           {NAV_LINKS.map((link) => (
             <a
@@ -45,19 +90,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
               href={link.href}
               className="whitespace-nowrap shrink-0 hover:text-[#F8FAFC] transition-colors duration-150 py-1 border-b border-transparent hover:border-[#14B8A6]"
             >
-              {link.label}
+              {link.label[lang]}
             </a>
           ))}
         </nav>
 
         {/* Zone 3: Action Buttons */}
         <div className="hidden md:flex items-center gap-3 shrink-0">
+          <LangToggle />
           <button
             type="button"
-            onClick={() => onOpenAuditModal('Audit Sistem Gratis via Navbar')}
+            onClick={() =>
+              onOpenAuditModal(lang === 'en' ? 'Free System Audit via Navbar' : 'Audit Sistem Gratis via Navbar')
+            }
             className="whitespace-nowrap shrink-0 px-4 py-2 text-sm font-medium text-[#F8FAFC] border border-[#334155] rounded-lg hover:bg-[#334155]/40 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14B8A6]"
           >
-            Audit Sistem Gratis
+            {COPY.auditCta[lang]}
           </button>
           <a
             href={whatsappHref}
@@ -66,7 +114,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
             className="whitespace-nowrap shrink-0 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#0F172A] bg-[#10B981] hover:bg-[#14B8A6] rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10B981]"
           >
             <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Konsultasi via WhatsApp</span>
+            <span>{COPY.whatsappCta[lang]}</span>
           </a>
         </div>
 
@@ -75,7 +123,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-expanded={mobileMenuOpen}
-          aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+          aria-label={mobileMenuOpen ? COPY.closeMenu[lang] : COPY.openMenu[lang]}
           className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#334155] text-[#F8FAFC] hover:bg-[#334155]/40 transition-colors cursor-pointer"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
@@ -85,7 +133,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
         <div className="xl:hidden bg-[#0F172A] border-b border-[#334155] px-4 py-4 space-y-3">
-          <nav className="flex flex-col space-y-1" aria-label="Navigasi Mobile">
+          <nav className="flex flex-col space-y-1" aria-label={COPY.mobileNav[lang]}>
             {NAV_LINKS.map((link) => (
               <a
                 key={link.href}
@@ -93,29 +141,32 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
                 onClick={() => setMobileMenuOpen(false)}
                 className="px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-[#F8FAFC] hover:bg-[#334155]/30 rounded-lg transition-colors"
               >
-                {link.label}
+                {link.label[lang]}
               </a>
             ))}
           </nav>
-          <div className="pt-2 border-t border-[#334155]/70 flex flex-col sm:flex-row gap-2.5">
+          <div className="pt-2 border-t border-[#334155]/70 flex flex-wrap items-center gap-2.5">
+            <LangToggle />
             <button
               type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
-                onOpenAuditModal('Audit Sistem Gratis via Mobile Menu');
+                onOpenAuditModal(
+                  lang === 'en' ? 'Free System Audit via Mobile Menu' : 'Audit Sistem Gratis via Mobile Menu'
+                );
               }}
-              className="w-full sm:w-auto px-4 py-2.5 text-sm font-medium text-[#F8FAFC] border border-[#334155] rounded-lg hover:bg-[#334155]/40 transition-colors cursor-pointer"
+              className="px-4 py-2.5 text-sm font-medium text-[#F8FAFC] border border-[#334155] rounded-lg hover:bg-[#334155]/40 transition-colors cursor-pointer"
             >
-              Audit Sistem Gratis
+              {COPY.auditCta[lang]}
             </button>
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#10B981] hover:bg-[#14B8A6] rounded-lg transition-colors"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#10B981] hover:bg-[#14B8A6] rounded-lg transition-colors"
             >
               <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Konsultasi via WhatsApp</span>
+              <span>{COPY.whatsappCta[lang]}</span>
             </a>
           </div>
         </div>

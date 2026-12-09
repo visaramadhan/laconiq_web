@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AuditModal } from './components/AuditModal';
 import { SectionDivider } from './components/SectionDivider';
 import { FaqAndCtaSection } from './components/sections/FaqAndCtaSection';
@@ -7,14 +7,27 @@ import { Footer } from './components/sections/Footer';
 import { HeroSection } from './components/sections/HeroSection';
 import { HowItWorksSection } from './components/sections/HowItWorksSection';
 import { Navbar } from './components/sections/Navbar';
+import { PortfolioSection } from './components/sections/PortfolioSection';
 import { PricingSection } from './components/sections/PricingSection';
 import { ProblemSolutionSection } from './components/sections/ProblemSolutionSection';
 import { TrustSlaSection } from './components/sections/TrustSlaSection';
 import { PricingTier, formatRupiah } from './data/laconiqData';
+import { useLanguage } from './i18n/LanguageProvider';
 
 export default function App() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [auditContextNote, setAuditContextNote] = useState('');
+  const { lang } = useLanguage();
+
+  useEffect(() => {
+    if (lang === 'en') {
+      document.title =
+        'LACONIQ — Dedicated Tech Team Subscription from Rp 3M/Month | Build. Grow. Impact.';
+    } else {
+      document.title =
+        'LACONIQ — Tim IT Berlangganan Mulai Rp 3 Juta/Bulan | Build. Grow. Impact.';
+    }
+  }, [lang]);
 
   const handleOpenAuditModal = (contextNote = '') => {
     setAuditContextNote(contextNote);
@@ -27,7 +40,7 @@ export default function App() {
       : `${formatRupiah(tier.priceMonthly)}/bln`;
     const hoursLabel = tier.hoursPerMonth ? ` · ${tier.hoursPerMonth} Jam/Bln` : '';
     handleOpenAuditModal(
-      `Tertarik Paket ${tier.name} (${tier.level} Level${hoursLabel} · ${priceLabel})`
+      `Tertarik Paket ${tier.name[lang]} (${tier.level} Level${hoursLabel} · ${priceLabel})`
     );
   };
 
@@ -54,6 +67,8 @@ export default function App() {
         />
         <SectionDivider surface="dark" />
         <TrustSlaSection />
+        <SectionDivider surface="dark" />
+        <PortfolioSection />
         <FaqAndCtaSection onOpenAuditModal={handleOpenAuditModal} />
       </main>
 

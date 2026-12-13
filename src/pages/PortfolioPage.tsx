@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowUpRight, Images, MessageSquare, Layers } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, FileDown, Images, MessageSquare, Layers } from 'lucide-react';
 import { LaconiqLogo } from '../components/LaconiqLogo';
 import { PortfolioDetailModal } from '../components/PortfolioDetailModal';
 import { buildWhatsAppUrl } from '../data/laconiqData';
@@ -44,6 +44,13 @@ const COPY: Record<string, LS> = {
   ctaButton: { id: 'Jadwalkan Audit Gratis', en: 'Schedule a Free Audit' },
   ctaWa: { id: 'Konsultasi via WhatsApp', en: 'Consult via WhatsApp' },
   ctaNote: { id: 'Portofolio — Jadwalkan Audit Gratis', en: 'Portfolio — Schedule a Free Audit' },
+  downloadPdf: { id: 'Unduh PDF', en: 'Download PDF' },
+};
+
+/** PDF portofolio yang dihasilkan oleh `npm run portfolio:pdf`. */
+const PDF_URL: Record<'id' | 'en', string> = {
+  id: '/portofolio-laconiq-id.pdf',
+  en: '/portofolio-laconiq-en.pdf',
 };
 
 interface ProjectCardProps {
@@ -152,13 +159,24 @@ export const PortfolioPage: React.FC<PortfolioPageProps> = ({ onOpenAuditModal }
       {/* Header */}
       <section className="pt-10 lg:pt-14 pb-10 lg:pb-12 bg-gradient-to-b from-[#0F172A] to-[#0B1220]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <a
-            href="#/"
-            className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-[#F8FAFC] transition-colors mb-6"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            {COPY.backHome[lang]}
-          </a>
+          <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <a
+              href="#/"
+              className="inline-flex items-center gap-2 text-sm font-medium text-slate-300 hover:text-[#F8FAFC] transition-colors"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              {COPY.backHome[lang]}
+            </a>
+            <a
+              href={PDF_URL[lang]}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-[#F8FAFC] border border-[#334155] rounded-lg hover:bg-[#334155]/40 transition-colors"
+            >
+              <FileDown className="w-4 h-4" aria-hidden="true" />
+              {COPY.downloadPdf[lang]}
+            </a>
+          </div>
 
           <p className="text-sm font-semibold text-[#14B8A6] mb-2">{COPY.kicker[lang]}</p>
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#F8FAFC] max-w-3xl">

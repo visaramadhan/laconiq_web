@@ -12,22 +12,45 @@ import { PricingSection } from './components/sections/PricingSection';
 import { ProblemSolutionSection } from './components/sections/ProblemSolutionSection';
 import { TrustSlaSection } from './components/sections/TrustSlaSection';
 import { PricingTier, formatRupiah } from './data/laconiqData';
+import { useHashRoute } from './hooks/useHashRoute';
 import { useLanguage } from './i18n/LanguageProvider';
+import { PortfolioPage } from './pages/PortfolioPage';
+
+const PORTFOLIO_ROUTE = '/portofolio';
 
 export default function App() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
   const [auditContextNote, setAuditContextNote] = useState('');
   const { lang } = useLanguage();
+  const route = useHashRoute();
+  const isPortfolioPage = route === PORTFOLIO_ROUTE;
 
   useEffect(() => {
-    if (lang === 'en') {
+    if (isPortfolioPage) {
       document.title =
-        'LACONIQ — Dedicated Tech Team Subscription from Rp 3M/Month | Build. Grow. Impact.';
-    } else {
-      document.title =
-        'LACONIQ — Tim IT Berlangganan Mulai Rp 3 Juta/Bulan | Build. Grow. Impact.';
+        lang === 'en' ? 'Portfolio — LACONIQ | Build. Grow. Impact.' : 'Portofolio — LACONIQ | Build. Grow. Impact.';
+      return;
     }
-  }, [lang]);
+    document.title =
+      lang === 'en'
+        ? 'LACONIQ — Dedicated Tech Team Subscription from Rp 3M/Month | Build. Grow. Impact.'
+        : 'LACONIQ — Tim IT Berlangganan Mulai Rp 3 Juta/Bulan | Build. Grow. Impact.';
+  }, [lang, isPortfolioPage]);
+
+  // Saat berpindah halaman: gulir ke atas untuk halaman portofolio, atau ke
+  // anchor section terkait saat kembali ke beranda (mis. #harga).
+  useEffect(() => {
+    if (isPortfolioPage) {
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash || hash.startsWith('/')) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [isPortfolioPage]);
 
   const handleOpenAuditModal = (contextNote = '') => {
     setAuditContextNote(contextNote);
@@ -54,23 +77,27 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-[#0F172A] text-[#F8FAFC]">
       <Navbar onOpenAuditModal={handleOpenAuditModal} />
 
-      <main className="flex-1">
-        <HeroSection />
-        <SectionDivider surface="dark" />
-        <ProblemSolutionSection />
-        <SectionDivider surface="dark" />
-        <HowItWorksSection />
-        <FeatureEstimatorSection onOpenAuditModal={handleOpenAuditModal} />
-        <PricingSection
-          onSelectPlan={handleSelectPlan}
-          onOpenCustomProject={handleOpenCustomProject}
-        />
-        <SectionDivider surface="dark" />
-        <TrustSlaSection />
-        <SectionDivider surface="dark" />
-        <PortfolioSection />
-        <FaqAndCtaSection onOpenAuditModal={handleOpenAuditModal} />
-      </main>
+      {isPortfolioPage ? (
+        <PortfolioPage onOpenAuditModal={handleOpenAuditModal} />
+      ) : (
+        <main className="flex-1">
+          <HeroSection />
+          <SectionDivider surface="dark" />
+          <ProblemSolutionSection />
+          <SectionDivider surface="dark" />
+          <HowItWorksSection />
+          <FeatureEstimatorSection onOpenAuditModal={handleOpenAuditModal} />
+          <PricingSection
+            onSelectPlan={handleSelectPlan}
+            onOpenCustomProject={handleOpenCustomProject}
+          />
+          <SectionDivider surface="dark" />
+          <TrustSlaSection />
+          <SectionDivider surface="dark" />
+          <PortfolioSection />
+          <FaqAndCtaSection onOpenAuditModal={handleOpenAuditModal} />
+        </main>
+      )}
 
       <Footer onOpenAuditModal={handleOpenAuditModal} />
 

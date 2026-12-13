@@ -14,7 +14,7 @@ const NAV_LINKS: { href: string; label: LS }[] = [
   { href: '#cara-kerja', label: { id: 'Cara Kerja', en: 'How It Works' } },
   { href: '#simulasi', label: { id: 'Simulasi Fitur', en: 'Feature Estimator' } },
   { href: '#harga', label: { id: 'Paket Harga', en: 'Pricing' } },
-  { href: '#portofolio', label: { id: 'Portofolio', en: 'Portfolio' } },
+  { href: '#/portofolio', label: { id: 'Portofolio', en: 'Portfolio' } },
   { href: '#faq', label: { id: 'FAQ', en: 'FAQ' } },
 ];
 

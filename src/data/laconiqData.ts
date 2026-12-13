@@ -33,12 +33,6 @@ export interface QaPackage {
   price: number;
 }
 
-export interface PortfolioItem {
-  id: string;
-  name: string;
-  url: string;
-}
-
 export interface FaqItem {
   id: string;
   question: LS;
@@ -345,12 +339,6 @@ export const QA_PACKAGES: QaPackage[] = [
   { id: 'qa-lite', name: 'QA Lite', testCases: { id: '100 Test Case', en: '100 Test Cases' }, price: 250000 },
   { id: 'qa-advance', name: 'QA Advance', testCases: { id: '250 Test Case', en: '250 Test Cases' }, price: 600000 },
   { id: 'qa-pro', name: 'QA Pro', testCases: { id: '> 500 Test Case', en: '> 500 Test Cases' }, price: 1000000 },
-];
-
-export const PORTFOLIO_ITEMS: PortfolioItem[] = [
-  { id: 'enm-property', name: 'ENM Property', url: 'https://enmproperty.com' },
-  { id: 'plazo', name: 'Plazo', url: 'https://plazo.id' },
-  { id: 'pms-laconiq', name: 'PMS Laconiq', url: 'https://pms-laconiq.vercel.app' },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { motion } from 'motion/react';
 import {
   ArrowRight,
+  Building2,
   Calculator,
   CheckCircle2,
   Clock,
@@ -10,6 +11,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { LaconiqLogo } from '../LaconiqLogo';
+import { LEGAL_ENTITY } from '../../data/laconiqData';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import type { LS } from '../../i18n/types';
 
@@ -148,6 +150,7 @@ const COPY: Record<string, LS> = {
   trustTeam: { id: 'Developer + PM + QA', en: 'Developer + PM + QA' },
   trustCode: { id: '100% Source Code Milik Klien', en: '100% Client-Owned Source Code' },
   trustFlexible: { id: 'Prioritas Fitur Fleksibel', en: 'Flexible Feature Priorities' },
+  trustLegal: { id: `Didukung ${LEGAL_ENTITY}`, en: `Backed by ${LEGAL_ENTITY}` },
   boardTitle: { id: 'Sprint Board & Pelacak Kuota Jam', en: 'Sprint Board & Hour Quota Tracker' },
   boardTablistLabel: { id: 'Simulasi Progres Sprint Bulanan', en: 'Monthly Sprint Progress Simulation' },
   month1: { id: 'Bulan 1', en: 'Month 1' },
@@ -235,6 +238,13 @@ export const HeroSection: React.FC = () => {
               <span className="inline-flex items-center gap-1.5">
                 <Layers className="w-4 h-4 text-[#14B8A6] shrink-0" aria-hidden="true" />
                 {COPY.trustFlexible[lang]}
+              </span>
+              <span className="text-slate-500" aria-hidden="true">
+                ·
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Building2 className="w-4 h-4 text-[#14B8A6] shrink-0" aria-hidden="true" />
+                {COPY.trustLegal[lang]}
               </span>
             </div>
           </motion.div>

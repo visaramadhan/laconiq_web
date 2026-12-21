@@ -14,9 +14,11 @@ import { TrustSlaSection } from './components/sections/TrustSlaSection';
 import { PricingTier, formatRupiah } from './data/laconiqData';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useLanguage } from './i18n/LanguageProvider';
+import { AcademyPage } from './pages/AcademyPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 
 const PORTFOLIO_ROUTE = '/portofolio';
+const ACADEMY_ROUTE = '/academy';
 
 export default function App() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
@@ -24,6 +26,8 @@ export default function App() {
   const { lang } = useLanguage();
   const route = useHashRoute();
   const isPortfolioPage = route === PORTFOLIO_ROUTE;
+  const isAcademyPage = route === ACADEMY_ROUTE;
+  const isSubPage = isPortfolioPage || isAcademyPage;
 
   useEffect(() => {
     if (isPortfolioPage) {
@@ -31,16 +35,23 @@ export default function App() {
         lang === 'en' ? 'Portfolio — LACONIQ | Build. Grow. Impact.' : 'Portofolio — LACONIQ | Build. Grow. Impact.';
       return;
     }
+    if (isAcademyPage) {
+      document.title =
+        lang === 'en'
+          ? 'Academy — LACONIQ | Smart Catalog & Real-Case IT Bootcamp'
+          : 'Academy — LACONIQ | Bootcamp Katalog & Real-Case IT';
+      return;
+    }
     document.title =
       lang === 'en'
         ? 'LACONIQ — Dedicated Tech Team Subscription from Rp 3M/Month | Build. Grow. Impact.'
         : 'LACONIQ — Tim IT Berlangganan Mulai Rp 3 Juta/Bulan | Build. Grow. Impact.';
-  }, [lang, isPortfolioPage]);
+  }, [lang, isPortfolioPage, isAcademyPage]);
 
-  // Saat berpindah halaman: gulir ke atas untuk halaman portofolio, atau ke
-  // anchor section terkait saat kembali ke beranda (mis. #harga).
+  // Saat berpindah halaman: gulir ke atas untuk halaman sub (portofolio/academy),
+  // atau ke anchor section terkait saat kembali ke beranda (mis. #harga).
   useEffect(() => {
-    if (isPortfolioPage) {
+    if (isSubPage) {
       window.scrollTo({ top: 0, behavior: 'auto' });
       return;
     }
@@ -50,7 +61,7 @@ export default function App() {
       document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     return () => cancelAnimationFrame(frame);
-  }, [isPortfolioPage]);
+  }, [isSubPage]);
 
   const handleOpenAuditModal = (contextNote = '') => {
     setAuditContextNote(contextNote);
@@ -79,6 +90,8 @@ export default function App() {
 
       {isPortfolioPage ? (
         <PortfolioPage onOpenAuditModal={handleOpenAuditModal} />
+      ) : isAcademyPage ? (
+        <AcademyPage />
       ) : (
         <main className="flex-1">
           <HeroSection />

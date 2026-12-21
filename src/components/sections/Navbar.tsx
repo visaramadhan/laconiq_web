@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Menu, MessageSquare, X } from 'lucide-react';
+import { ExternalLink, Menu, MessageSquare, X } from 'lucide-react';
 import { LaconiqLogo } from '../LaconiqLogo';
-import { buildWhatsAppUrl } from '../../data/laconiqData';
+import { buildWhatsAppUrl, HUB_URL } from '../../data/laconiqData';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import type { LS } from '../../i18n/types';
 
@@ -15,6 +15,7 @@ const NAV_LINKS: { href: string; label: LS }[] = [
   { href: '#simulasi', label: { id: 'Simulasi Fitur', en: 'Feature Estimator' } },
   { href: '#harga', label: { id: 'Paket Harga', en: 'Pricing' } },
   { href: '#/portofolio', label: { id: 'Portofolio', en: 'Portfolio' } },
+  { href: '#/academy', label: { id: 'Academy', en: 'Academy' } },
   { href: '#faq', label: { id: 'FAQ', en: 'FAQ' } },
 ];
 
@@ -26,6 +27,8 @@ const COPY: Record<string, LS> = {
   closeMenu: { id: 'Tutup menu navigasi', en: 'Close navigation menu' },
   auditCta: { id: 'Audit Sistem Gratis', en: 'Free System Audit' },
   whatsappCta: { id: 'Konsultasi via WhatsApp', en: 'Consult via WhatsApp' },
+  hubCta: { id: 'LACONIQ Hub', en: 'LACONIQ Hub' },
+  hubAria: { id: 'Buka aplikasi LACONIQ Hub', en: 'Open the LACONIQ Hub app' },
   langGroup: { id: 'Pilih bahasa', en: 'Select language' },
 };
 
@@ -98,6 +101,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
         {/* Zone 3: Action Buttons */}
         <div className="hidden md:flex items-center gap-3 shrink-0">
           <LangToggle />
+          <a
+            href={HUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={COPY.hubAria[lang]}
+            className="whitespace-nowrap shrink-0 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#14B8A6] border border-[#14B8A6]/60 rounded-lg hover:bg-[#14B8A6]/10 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14B8A6]"
+          >
+            <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{COPY.hubCta[lang]}</span>
+          </a>
           <button
             type="button"
             onClick={() =>
@@ -147,6 +160,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
           </nav>
           <div className="pt-2 border-t border-[#334155]/70 flex flex-wrap items-center gap-2.5">
             <LangToggle />
+            <a
+              href={HUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={COPY.hubAria[lang]}
+              className="inline-flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#14B8A6] border border-[#14B8A6]/60 rounded-lg hover:bg-[#14B8A6]/10 transition-colors"
+            >
+              <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{COPY.hubCta[lang]}</span>
+            </a>
             <button
               type="button"
               onClick={() => {

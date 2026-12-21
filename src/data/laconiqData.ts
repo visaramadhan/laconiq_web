@@ -42,6 +42,13 @@ export interface FaqItem {
 /** Nomor WhatsApp resmi LACONIQ (format internasional tanpa tanda +). */
 export const WHATSAPP_NUMBER = '6285196061964';
 
+/** Entity legal resmi di balik brand LACONIQ. */
+export const LEGAL_ENTITY = 'PT. Pasti Bisa Sukses';
+export const LEGAL_ADDRESS = 'Jl. Dipati Unus No. 53, Tangerang';
+
+/** Aplikasi SaaS LACONIQ Hub (smart multi-industry catalog). */
+export const HUB_URL = 'https://laconiq-hub.vercel.app/';
+
 /** Asumsi kurs untuk estimasi tampilan (IDR per USD). */
 export const IDR_PER_USD = 16000;
 

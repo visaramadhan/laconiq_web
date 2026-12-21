@@ -86,7 +86,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#0F172A] text-[#F8FAFC]">
-      <Navbar onOpenAuditModal={handleOpenAuditModal} />
+      <Navbar />
 
       {isPortfolioPage ? (
         <PortfolioPage onOpenAuditModal={handleOpenAuditModal} />

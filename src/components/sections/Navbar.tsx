@@ -5,18 +5,12 @@ import { buildWhatsAppUrl, HUB_URL } from '../../data/laconiqData';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import type { LS } from '../../i18n/types';
 
-interface NavbarProps {
-  onOpenAuditModal: (contextNote?: string) => void;
-}
-
-const NAV_LINKS: { href: string; label: LS }[] = [
-  { href: '#masalah-solusi', label: { id: 'Masalah & Solusi', en: 'Problem & Solution' } },
-  { href: '#cara-kerja', label: { id: 'Cara Kerja', en: 'How It Works' } },
-  { href: '#simulasi', label: { id: 'Simulasi Fitur', en: 'Feature Estimator' } },
-  { href: '#harga', label: { id: 'Paket Harga', en: 'Pricing' } },
+const NAV_LINKS: { href: string; label: LS; badge?: LS }[] = [
+  { href: '#masalah-solusi', label: { id: 'Solusi', en: 'Solutions' } },
+  { href: '#simulasi', label: { id: 'Simulasi', en: 'Simulation' } },
+  { href: '#harga', label: { id: 'Harga', en: 'Pricing' } },
   { href: '#/portofolio', label: { id: 'Portofolio', en: 'Portfolio' } },
-  { href: '#/academy', label: { id: 'Academy', en: 'Academy' } },
-  { href: '#faq', label: { id: 'FAQ', en: 'FAQ' } },
+  { href: '#/academy', label: { id: 'Academy', en: 'Academy' }, badge: { id: 'New', en: 'New' } },
 ];
 
 const COPY: Record<string, LS> = {
@@ -25,10 +19,10 @@ const COPY: Record<string, LS> = {
   mobileNav: { id: 'Navigasi Mobile', en: 'Mobile Navigation' },
   openMenu: { id: 'Buka menu navigasi', en: 'Open navigation menu' },
   closeMenu: { id: 'Tutup menu navigasi', en: 'Close navigation menu' },
-  auditCta: { id: 'Audit Sistem Gratis', en: 'Free System Audit' },
-  whatsappCta: { id: 'Konsultasi via WhatsApp', en: 'Consult via WhatsApp' },
   hubCta: { id: 'LACONIQ Hub', en: 'LACONIQ Hub' },
   hubAria: { id: 'Buka aplikasi LACONIQ Hub', en: 'Open the LACONIQ Hub app' },
+  consultCta: { id: 'Konsultasi', en: 'Consult' },
+  consultAria: { id: 'Konsultasi via WhatsApp', en: 'Consult via WhatsApp' },
   langGroup: { id: 'Pilih bahasa', en: 'Select language' },
 };
 
@@ -60,7 +54,13 @@ const LangToggle: React.FC<{ className?: string }> = ({ className = '' }) => {
   );
 };
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
+const NavBadge: React.FC<{ label: string }> = ({ label }) => (
+  <span className="text-[10px] font-bold uppercase tracking-wide text-[#0F172A] bg-[#10B981] px-1.5 py-0.5 rounded leading-none">
+    {label}
+  </span>
+);
+
+export const Navbar: React.FC = () => {
   const { lang } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -72,7 +72,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#0F172A]/90 backdrop-blur-md border-b border-[#334155]/70">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 h-16">
         {/* Zone 1: Brand Wordmark */}
         <a
           href="#top"
@@ -82,7 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
           <LaconiqLogo variant="full" size={36} />
         </a>
 
-        {/* Zone 2: Primary Navigation Links */}
+        {/* Zone 2: Primary Navigation Links (>= xl only) */}
         <nav
           aria-label={COPY.mainNav[lang]}
           className="hidden xl:flex items-center gap-6 text-sm font-medium text-slate-300"
@@ -91,15 +91,16 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
             <a
               key={link.href}
               href={link.href}
-              className="whitespace-nowrap shrink-0 hover:text-[#F8FAFC] transition-colors duration-150 py-1 border-b border-transparent hover:border-[#14B8A6]"
+              className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 hover:text-[#F8FAFC] transition-colors duration-150 py-1 border-b border-transparent hover:border-[#14B8A6]"
             >
-              {link.label[lang]}
+              <span>{link.label[lang]}</span>
+              {link.badge && <NavBadge label={link.badge[lang]} />}
             </a>
           ))}
         </nav>
 
-        {/* Zone 3: Action Buttons */}
-        <div className="hidden md:flex items-center gap-3 shrink-0">
+        {/* Zone 3: Action Cluster — max 3 elements (>= xl only) */}
+        <div className="hidden xl:flex items-center gap-3 shrink-0">
           <LangToggle />
           <a
             href={HUB_URL}
@@ -111,33 +112,25 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
             <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
             <span>{COPY.hubCta[lang]}</span>
           </a>
-          <button
-            type="button"
-            onClick={() =>
-              onOpenAuditModal(lang === 'en' ? 'Free System Audit via Navbar' : 'Audit Sistem Gratis via Navbar')
-            }
-            className="whitespace-nowrap shrink-0 px-4 py-2 text-sm font-medium text-[#F8FAFC] border border-[#334155] rounded-lg hover:bg-[#334155]/40 transition-colors duration-150 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#14B8A6]"
-          >
-            {COPY.auditCta[lang]}
-          </button>
           <a
             href={whatsappHref}
             target="_blank"
             rel="noopener noreferrer"
+            aria-label={COPY.consultAria[lang]}
             className="whitespace-nowrap shrink-0 inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-[#0F172A] bg-[#10B981] hover:bg-[#14B8A6] rounded-lg transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#10B981]"
           >
             <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>{COPY.whatsappCta[lang]}</span>
+            <span>{COPY.consultCta[lang]}</span>
           </a>
         </div>
 
-        {/* Mobile Menu Trigger */}
+        {/* Mobile / Tablet Menu Trigger (< xl) */}
         <button
           type="button"
           onClick={() => setMobileMenuOpen((prev) => !prev)}
           aria-expanded={mobileMenuOpen}
           aria-label={mobileMenuOpen ? COPY.closeMenu[lang] : COPY.openMenu[lang]}
-          className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#334155] text-[#F8FAFC] hover:bg-[#334155]/40 transition-colors cursor-pointer"
+          className="xl:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-[#334155] text-[#F8FAFC] hover:bg-[#334155]/40 transition-colors cursor-pointer shrink-0"
         >
           {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
         </button>
@@ -152,9 +145,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
                 key={link.href}
                 href={link.href}
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-[#F8FAFC] hover:bg-[#334155]/30 rounded-lg transition-colors"
+                className="inline-flex items-center gap-2 px-3 py-2.5 text-sm font-medium text-slate-200 hover:text-[#F8FAFC] hover:bg-[#334155]/30 rounded-lg transition-colors"
               >
-                {link.label[lang]}
+                <span>{link.label[lang]}</span>
+                {link.badge && <NavBadge label={link.badge[lang]} />}
               </a>
             ))}
           </nav>
@@ -170,26 +164,15 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenAuditModal }) => {
               <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{COPY.hubCta[lang]}</span>
             </a>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenAuditModal(
-                  lang === 'en' ? 'Free System Audit via Mobile Menu' : 'Audit Sistem Gratis via Mobile Menu'
-                );
-              }}
-              className="px-4 py-2.5 text-sm font-medium text-[#F8FAFC] border border-[#334155] rounded-lg hover:bg-[#334155]/40 transition-colors cursor-pointer"
-            >
-              {COPY.auditCta[lang]}
-            </button>
             <a
               href={whatsappHref}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={COPY.consultAria[lang]}
               className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-[#0F172A] bg-[#10B981] hover:bg-[#14B8A6] rounded-lg transition-colors"
             >
               <MessageSquare className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{COPY.whatsappCta[lang]}</span>
+              <span>{COPY.consultCta[lang]}</span>
             </a>
           </div>
         </div>

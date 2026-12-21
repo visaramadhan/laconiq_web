@@ -44,7 +44,14 @@ export const WHATSAPP_NUMBER = '6285196061964';
 
 /** Entity legal resmi di balik brand LACONIQ. */
 export const LEGAL_ENTITY = 'PT. Pasti Bisa Sukses';
-export const LEGAL_ADDRESS = 'Jl. Dipati Unus No. 53, Tangerang';
+export const LEGAL_ADDRESS =
+  'Jl. Dipati Unus No. 53, Kelurahan Cibodas, Kecamatan Cibodas, Kota Tangerang, Provinsi Banten 15138';
+
+/** Kontak & kanal resmi LACONIQ. */
+export const CONTACT_EMAIL = 'laconiq.id@gmail.com';
+export const INSTAGRAM_HANDLE = 'lakoniq_id';
+export const INSTAGRAM_URL = 'https://instagram.com/lakoniq_id';
+export const WHATSAPP_DISPLAY = '+62-851-9606-1964';
 
 /** Aplikasi SaaS LACONIQ Hub (smart multi-industry catalog). */
 export const HUB_URL = 'https://laconiq-hub.vercel.app/';

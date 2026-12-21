@@ -1,7 +1,16 @@
 import React from 'react';
-import { Building2, ExternalLink, Mail, MapPin, MessageSquare } from 'lucide-react';
+import { Building2, ExternalLink, Instagram, Mail, MapPin, MessageSquare } from 'lucide-react';
 import { LaconiqLogo } from '../LaconiqLogo';
-import { buildWhatsAppUrl, HUB_URL, LEGAL_ADDRESS, LEGAL_ENTITY } from '../../data/laconiqData';
+import {
+  buildWhatsAppUrl,
+  CONTACT_EMAIL,
+  HUB_URL,
+  INSTAGRAM_HANDLE,
+  INSTAGRAM_URL,
+  LEGAL_ADDRESS,
+  LEGAL_ENTITY,
+  WHATSAPP_DISPLAY,
+} from '../../data/laconiqData';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import type { LS } from '../../i18n/types';
 
@@ -78,11 +87,11 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAuditModal }) => {
             <ul className="space-y-3 text-sm">
               <li>
                 <a
-                  href="mailto:laconiq.id@gmail.com"
+                  href={`mailto:${CONTACT_EMAIL}`}
                   className="inline-flex items-center gap-2 hover:text-[#F8FAFC] transition-colors"
                 >
                   <Mail className="w-4 h-4 text-[#14B8A6] shrink-0" aria-hidden="true" />
-                  <span>laconiq.id@gmail.com</span>
+                  <span>{CONTACT_EMAIL}</span>
                 </a>
               </li>
               <li>
@@ -93,7 +102,21 @@ export const Footer: React.FC<FooterProps> = ({ onOpenAuditModal }) => {
                   className="inline-flex items-center gap-2 hover:text-[#F8FAFC] transition-colors"
                 >
                   <MessageSquare className="w-4 h-4 text-[#14B8A6] shrink-0" aria-hidden="true" />
-                  <span>{COPY.whatsappLabel[lang]}</span>
+                  <span className="inline-flex flex-col">
+                    <span>{COPY.whatsappLabel[lang]}</span>
+                    <span className="text-xs text-slate-400">{WHATSAPP_DISPLAY}</span>
+                  </span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={INSTAGRAM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 hover:text-[#F8FAFC] transition-colors"
+                >
+                  <Instagram className="w-4 h-4 text-[#14B8A6] shrink-0" aria-hidden="true" />
+                  <span>@{INSTAGRAM_HANDLE}</span>
                 </a>
               </li>
               <li>

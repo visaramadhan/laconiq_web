@@ -1,4 +1,4 @@
-import type { LS, LSL } from '../i18n/types';
+import type { Lang, LS, LSL } from '../i18n/types';
 
 export interface FeatureItem {
   id: string;
@@ -59,8 +59,9 @@ export const HUB_URL = 'https://laconiq-hub.vercel.app/';
 /** Asumsi kurs untuk estimasi tampilan (IDR per USD). */
 export const IDR_PER_USD = 16000;
 
-/** Tarif add-on jam kerja (estimasi pekerjaan per fitur). */
-export const HOURLY_ADDON_RATE = 100000;
+/** Tarif rata-rata per jam kerja untuk estimasi pekerjaan per fitur. */
+export const HOURLY_RATE_IDR = 100000;
+export const HOURLY_RATE_USD = 25;
 /** Tarif add-on pengujian tambahan per test case. */
 export const QA_TESTCASE_ADDON_RATE = 30000;
 
@@ -81,6 +82,72 @@ export function formatRupiah(amount: number): string {
 export function formatUsdApprox(amountIdr: number): string {
   const usd = Math.round(amountIdr / IDR_PER_USD);
   return `≈ $${usd.toLocaleString('en-US')}`;
+}
+
+/** Format tarif per jam mengikuti bahasa aktif, mis. "Rp 100.000/jam" atau "$25/hour". */
+export function formatHourlyRate(lang: Lang): string {
+  return lang === 'en' ? `$${HOURLY_RATE_USD}/hour` : `${formatRupiah(HOURLY_RATE_IDR)}/jam`;
+}
+
+/** Format estimasi biaya dari jumlah jam kerja, mis. 10 jam → "Rp 1.000.000" atau "$250". */
+export function formatHourlyCost(hours: number, lang: Lang): string {
+  return lang === 'en'
+    ? `$${(hours * HOURLY_RATE_USD).toLocaleString('en-US')}`
+    : formatRupiah(hours * HOURLY_RATE_IDR);
+}
+
+/** Tarif per peran/komponen tim (dipakai sebagai referensi harga di halaman Harga). */
+export interface RoleRate {
+  id: string;
+  name: LS;
+  priceMonthlyIdr: number;
+  priceMonthlyUsd: number;
+}
+
+export const ROLE_RATES: RoleRate[] = [
+  {
+    id: 'qa-shared',
+    name: { id: 'QA Engineer (Shared)', en: 'QA Engineer (Shared)' },
+    priceMonthlyIdr: 1500000,
+    priceMonthlyUsd: 450,
+  },
+  {
+    id: 'qa-dedicated',
+    name: { id: 'QA Engineer (Dedicated Full-Time)', en: 'QA Engineer (Dedicated Full-Time)' },
+    priceMonthlyIdr: 5500000,
+    priceMonthlyUsd: 1200,
+  },
+  {
+    id: 'dev-junior',
+    name: { id: 'Junior Developer', en: 'Junior Developer' },
+    priceMonthlyIdr: 2500000,
+    priceMonthlyUsd: 750,
+  },
+  {
+    id: 'dev-mid',
+    name: { id: 'Mid-Level Developer', en: 'Mid-Level Developer' },
+    priceMonthlyIdr: 4000000,
+    priceMonthlyUsd: 1100,
+  },
+  {
+    id: 'dev-senior',
+    name: { id: 'Senior Developer / DevOps', en: 'Senior Developer / DevOps' },
+    priceMonthlyIdr: 6000000,
+    priceMonthlyUsd: 1600,
+  },
+  {
+    id: 'digital-marketing',
+    name: { id: 'Digital Marketing & Ads', en: 'Digital Marketing & Ads' },
+    priceMonthlyIdr: 3500000,
+    priceMonthlyUsd: 650,
+  },
+];
+
+/** Format tarif bulanan peran mengikuti bahasa aktif, mis. "Mulai Rp 1.500.000/bln" atau "From $450/mo". */
+export function formatRoleRate(role: RoleRate, lang: Lang): string {
+  return lang === 'en'
+    ? `From $${role.priceMonthlyUsd.toLocaleString('en-US')}/mo`
+    : `Mulai ${formatRupiah(role.priceMonthlyIdr)}/bln`;
 }
 
 export const ESTIMATOR_FEATURES: FeatureItem[] = [
@@ -375,7 +442,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     },
     answer: {
       id: 'Project Manager akan membantu menggeser prioritas backlog di sprint berjalan tanpa biaya penalti. Jika total pekerjaan melebihi kuota bulan berjalan, Anda bisa menambah jam kerja dengan tarif add-on Rp 100.000/jam (estimasi per fitur) atau meng-upgrade paket pada siklus bulan berikutnya.',
-      en: 'The Project Manager will help shift backlog priorities in the running sprint at no penalty fee. If the total work exceeds the current month quota, you can add work hours at an add-on rate of Rp 100,000/hour (estimated per feature) or upgrade your package in the following monthly cycle.',
+      en: 'The Project Manager will help shift backlog priorities in the running sprint at no penalty fee. If the total work exceeds the current month quota, you can add work hours at an add-on rate of $25/hour (estimated per feature) or upgrade your package in the following monthly cycle.',
     },
   },
   {

@@ -4,6 +4,8 @@ import {
   ESTIMATOR_FEATURES,
   PRICING_TIERS,
   buildWhatsAppUrl,
+  formatHourlyCost,
+  formatHourlyRate,
   formatRupiah,
   formatUsdApprox,
 } from '../../data/laconiqData';
@@ -56,6 +58,8 @@ const COPY: Record<string, LS> = {
   needLabel: { id: 'Kebutuhan', en: 'Required' },
   breakdownTitle: { id: 'Rincian Modul Terpilih:', en: 'Selected Module Breakdown:' },
   estimateQuota: { id: 'Estimasi Kuota', en: 'Quota Estimate' },
+  rateLabel: { id: 'Tarif Rata-Rata / Jam', en: 'Average Rate / Hour' },
+  costLabel: { id: 'Estimasi Biaya Fitur', en: 'Estimated Feature Cost' },
   ctaAudit: { id: 'Klaim Audit Gratis untuk Estimasi Ini', en: 'Claim a Free Audit for This Estimate' },
   ctaWhatsapp: { id: 'Kirim Hasil Simulasi ke WhatsApp', en: 'Send the Estimate to WhatsApp' },
   noFeatureSelected: { id: 'Belum ada fitur dipilih', en: 'No features selected yet' },
@@ -257,6 +261,22 @@ export const FeatureEstimatorSection: React.FC<FeatureEstimatorSectionProps> = (
               </div>
             ) : (
               <div className="pt-5 space-y-5">
+                {/* Hourly rate & estimated cost */}
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="rounded-lg bg-[#334155]/45 border border-[#334155] p-3">
+                    <p className="text-xs text-slate-400">{COPY.rateLabel[lang]}</p>
+                    <p className="font-mono text-sm font-semibold text-[#14B8A6] tabular-nums mt-0.5">
+                      {formatHourlyRate(lang)}
+                    </p>
+                  </div>
+                  <div className="rounded-lg bg-[#334155]/45 border border-[#334155] p-3">
+                    <p className="text-xs text-slate-400">{COPY.costLabel[lang]}</p>
+                    <p className="font-mono text-sm font-semibold text-[#F8FAFC] tabular-nums mt-0.5">
+                      {formatHourlyCost(totalHours, lang)}
+                    </p>
+                  </div>
+                </div>
+
                 {/* Recommended Tier Card */}
                 <div className="rounded-lg bg-[#334155]/45 border border-[#10B981]/70 p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">

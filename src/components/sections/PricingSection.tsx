@@ -1,12 +1,15 @@
 import React from 'react';
-import { ArrowRight, Check, Info, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, Info, ShieldCheck, Users } from 'lucide-react';
 import {
-  HOURLY_ADDON_RATE,
   LEVEL_TIERS,
   PRICING_TIERS,
   PricingTier,
   QA_PACKAGES,
   QA_TESTCASE_ADDON_RATE,
+  ROLE_RATES,
+  formatHourlyCost,
+  formatHourlyRate,
+  formatRoleRate,
   formatRupiah,
   formatUsdApprox,
 } from '../../data/laconiqData';
@@ -41,9 +44,13 @@ const COPY: Record<string, LS> = {
   perTestCase: { id: '/ test case', en: '/ test case' },
   hourlyAddonTitle: { id: 'Add-on Jam Kerja', en: 'Work-Hour Add-On' },
   hourlyAddonBody: { id: 'Estimasi pekerjaan dihitung per fitur dengan tarif', en: 'Work estimates are calculated per feature at a rate of' },
-  perHour: { id: '/jam', en: '/hour' },
   exampleLabel: { id: 'Contoh:', en: 'Example:' },
   exampleText: { id: '+ Login by Google → 2 jam =', en: '+ Login by Google → 2 hrs =' },
+  roleTitle: { id: 'Tarif Peran & Komponen Tim', en: 'Role & Team Component Rates' },
+  roleSubtitle: {
+    id: 'Referensi tarif bulanan per peran bila Anda membutuhkan komposisi tim khusus di luar paket standar.',
+    en: 'Monthly rate reference per role if you need a custom team composition beyond the standard packages.',
+  },
   noteMin: {
     id: 'Minimum langganan 3 bulan. Seluruh paket sudah termasuk Project Management & QA Lite.',
     en: 'Minimum 3-month subscription. Every package already includes Project Management & QA Lite.',
@@ -264,18 +271,36 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             <h3 className="text-base font-bold text-[#F8FAFC]">{COPY.hourlyAddonTitle[lang]}</h3>
             <p className="mt-2 text-sm text-slate-300 leading-relaxed">
               {COPY.hourlyAddonBody[lang]}{' '}
-              <span className="font-semibold text-[#14B8A6]">
-                {formatRupiah(HOURLY_ADDON_RATE)}
-                {COPY.perHour[lang]}
-              </span>
-              .
+              <span className="font-semibold text-[#14B8A6]">{formatHourlyRate(lang)}</span>.
             </p>
             <div className="mt-3 rounded-lg bg-[#0F172A] border border-[#334155] p-3 text-xs text-slate-300">
               <p className="font-medium text-slate-200">{COPY.exampleLabel[lang]}</p>
               <p className="mt-1 font-mono tabular-nums">
-                {COPY.exampleText[lang]} {formatRupiah(HOURLY_ADDON_RATE * 2)}
+                {COPY.exampleText[lang]} {formatHourlyCost(2, lang)}
               </p>
             </div>
+          </div>
+        </div>
+
+        {/* Tarif Referensi Peran Tim */}
+        <div className="mt-6 rounded-xl bg-[#334155]/25 border border-[#334155] p-5 sm:p-6">
+          <div className="flex items-center gap-2 mb-1">
+            <Users className="w-5 h-5 text-[#14B8A6] shrink-0" aria-hidden="true" />
+            <h3 className="text-base font-bold text-[#F8FAFC]">{COPY.roleTitle[lang]}</h3>
+          </div>
+          <p className="text-sm text-slate-300 leading-relaxed mb-4">{COPY.roleSubtitle[lang]}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {ROLE_RATES.map((role) => (
+              <div
+                key={role.id}
+                className="rounded-lg bg-[#0F172A] border border-[#334155] p-4 flex flex-col justify-between gap-2"
+              >
+                <p className="text-sm font-semibold text-[#F8FAFC]">{role.name[lang]}</p>
+                <p className="font-mono text-base font-bold text-[#14B8A6] tabular-nums">
+                  {formatRoleRate(role, lang)}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
 

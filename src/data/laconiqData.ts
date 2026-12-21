@@ -1,4 +1,4 @@
-import type { Lang, LS, LSL } from '../i18n/types';
+import type { Lang, LS } from '../i18n/types';
 
 export interface FeatureItem {
   id: string;
@@ -8,29 +8,41 @@ export interface FeatureItem {
   description: LS;
 }
 
-export type TeamLevel = 'Junior' | 'Advance' | 'Pro';
+/** Mata uang harga paket. */
+export type PlanCurrency = 'IDR' | 'USD';
 
-export interface PricingTier {
+/**
+ * Satu kartu paket tim yang sudah terselesaikan untuk satu bahasa.
+ * Data dipisah eksplisit per bahasa (LOCAL_PLANS untuk ID, GLOBAL_PLANS untuk EN)
+ * agar format mata uang selalu tepat tanpa konversi kurs.
+ */
+export interface TeamPlan {
   id: string;
-  level: TeamLevel;
-  name: LS;
+  /** Label kategori kartu, mis. "Junior Level" atau "Team Pod". */
+  levelTag: string;
+  name: string;
+  /** Kapasitas jam kerja per bulan (dipakai untuk logika rekomendasi estimator). */
   hoursPerMonth: number;
-  teamComposition: LS;
+  /** Label jam yang ditampilkan, mis. "40 Jam/Bln" atau "40–60 hrs/mo". */
+  hoursLabel: string;
+  teamComposition: string;
   priceMonthly: number;
-  /** Biaya add-on perpanjangan +1 bulan (di luar paket). */
+  currency: PlanCurrency;
+  /** Add-on perpanjangan +1 bulan. */
   extensionMonthly?: number;
-  /** Paket Advance/Pro ditampilkan sebagai "Mulai dari". */
+  /** Paket ditampilkan sebagai "Mulai dari" / "From". */
   startFrom?: boolean;
   popular?: boolean;
-  idealFor: LS;
-  deliverables: LSL;
+  idealFor: string;
+  deliverables: string[];
 }
 
 export interface QaPackage {
   id: string;
   name: string;
   testCases: LS;
-  price: number;
+  priceIdr: number;
+  priceUsd: number;
 }
 
 export interface FaqItem {
@@ -56,14 +68,12 @@ export const WHATSAPP_DISPLAY = '+62-851-9606-1964';
 /** Aplikasi SaaS LACONIQ Hub (smart multi-industry catalog). */
 export const HUB_URL = 'https://laconiq-hub.vercel.app/';
 
-/** Asumsi kurs untuk estimasi tampilan (IDR per USD). */
-export const IDR_PER_USD = 16000;
-
 /** Tarif rata-rata per jam kerja untuk estimasi pekerjaan per fitur. */
 export const HOURLY_RATE_IDR = 100000;
 export const HOURLY_RATE_USD = 25;
 /** Tarif add-on pengujian tambahan per test case. */
 export const QA_TESTCASE_ADDON_RATE = 30000;
+export const QA_TESTCASE_ADDON_RATE_USD = 2;
 
 export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
@@ -78,10 +88,14 @@ export function formatRupiah(amount: number): string {
   }).format(amount);
 }
 
-/** Estimasi nilai USD dari nominal Rupiah, mis. "≈ $188". */
-export function formatUsdApprox(amountIdr: number): string {
-  const usd = Math.round(amountIdr / IDR_PER_USD);
-  return `≈ $${usd.toLocaleString('en-US')}`;
+/** Format nominal USD, mis. "$2,000". */
+export function formatUsd(amount: number): string {
+  return `$${amount.toLocaleString('en-US')}`;
+}
+
+/** Format harga sesuai mata uang paket, mis. "Rp 3.000.000" atau "$2,000". */
+export function formatPlanPrice(amount: number, currency: PlanCurrency): string {
+  return currency === 'USD' ? formatUsd(amount) : formatRupiah(amount);
 }
 
 /** Format tarif per jam mengikuti bahasa aktif, mis. "Rp 100.000/jam" atau "$25/hour". */
@@ -249,177 +263,184 @@ export const ESTIMATOR_FEATURES: FeatureItem[] = [
   },
 ];
 
-export const PRICING_TIERS: PricingTier[] = [
+/** Paket utama pasar lokal (mode ID — Rupiah). */
+export const LOCAL_PLANS: TeamPlan[] = [
   {
     id: 'junior-starter',
-    level: 'Junior',
-    name: { id: 'Junior Starter', en: 'Junior Starter' },
+    levelTag: 'Junior Level',
+    name: 'Junior Starter',
     hoursPerMonth: 40,
-    teamComposition: {
-      id: 'Junior Developer + Project Management & QA Lite',
-      en: 'Junior Developer + Project Management & QA Lite',
-    },
+    hoursLabel: '40 Jam/Bln',
+    teamComposition: 'Junior Developer + Project Management & QA Lite',
     priceMonthly: 3000000,
+    currency: 'IDR',
     extensionMonthly: 3300000,
-    idealFor: {
-      id: 'UMKM yang mulai mendigitalkan pencatatan manual atau merilis sistem operasional inti.',
-      en: 'SMBs starting to digitize manual records or launch a core operational system.',
-    },
-    deliverables: {
-      id: [
-        '40 Jam kuota kerja efektif per bulan',
-        '1 Junior Full-Stack Developer teralokasi',
-        'Termasuk Project Management + QA Lite',
-        'Laporan progres sprint mingguan',
-        'Roll-over sisa jam hingga 25% ke bulan berikutnya',
-      ],
-      en: [
-        '40 effective work-hour quota per month',
-        '1 allocated Junior Full-Stack Developer',
-        'Includes Project Management + QA Lite',
-        'Weekly sprint progress report',
-        'Roll-over of unused hours up to 25% to the next month',
-      ],
-    },
+    idealFor:
+      'UMKM yang mulai mendigitalkan pencatatan manual atau merilis sistem operasional inti.',
+    deliverables: [
+      '40 Jam kuota kerja efektif per bulan',
+      '1 Junior Full-Stack Developer teralokasi',
+      'Termasuk Project Management + QA Lite',
+      'Laporan progres sprint mingguan',
+      'Roll-over sisa jam hingga 25% ke bulan berikutnya',
+    ],
   },
   {
     id: 'junior-growth',
-    level: 'Junior',
-    name: { id: 'Junior Growth', en: 'Junior Growth' },
+    levelTag: 'Junior Level',
+    name: 'Junior Growth',
     hoursPerMonth: 70,
-    teamComposition: {
-      id: 'Junior Developer + Project Management & QA Lite',
-      en: 'Junior Developer + Project Management & QA Lite',
-    },
+    hoursLabel: '70 Jam/Bln',
+    teamComposition: 'Junior Developer + Project Management & QA Lite',
     priceMonthly: 5000000,
+    currency: 'IDR',
     extensionMonthly: 5500000,
     popular: true,
-    idealFor: {
-      id: 'Bisnis bertumbuh yang butuh ERP mini, CRM, manajemen multi-gudang, dan integrasi API.',
-      en: 'Growing businesses that need a mini-ERP, CRM, multi-warehouse management, and API integration.',
-    },
-    deliverables: {
-      id: [
-        '70 Jam kuota kerja efektif per bulan',
-        '1 Junior Full-Stack Developer teralokasi',
-        'Termasuk Project Management + QA Lite',
-        'Prioritas perbaikan bug & monitoring produksi',
-        'Roll-over sisa jam hingga 25% ke bulan berikutnya',
-      ],
-      en: [
-        '70 effective work-hour quota per month',
-        '1 allocated Junior Full-Stack Developer',
-        'Includes Project Management + QA Lite',
-        'Priority bug fixes & production monitoring',
-        'Roll-over of unused hours up to 25% to the next month',
-      ],
-    },
+    idealFor:
+      'Bisnis bertumbuh yang butuh ERP mini, CRM, manajemen multi-gudang, dan integrasi API.',
+    deliverables: [
+      '70 Jam kuota kerja efektif per bulan',
+      '1 Junior Full-Stack Developer teralokasi',
+      'Termasuk Project Management + QA Lite',
+      'Prioritas perbaikan bug & monitoring produksi',
+      'Roll-over sisa jam hingga 25% ke bulan berikutnya',
+    ],
   },
   {
     id: 'junior-scale',
-    level: 'Junior',
-    name: { id: 'Junior Scale', en: 'Junior Scale' },
+    levelTag: 'Junior Level',
+    name: 'Junior Scale',
     hoursPerMonth: 100,
-    teamComposition: {
-      id: 'Junior Developer + Project Management & QA Lite',
-      en: 'Junior Developer + Project Management & QA Lite',
-    },
+    hoursLabel: '100 Jam/Bln',
+    teamComposition: 'Junior Developer + Project Management & QA Lite',
     priceMonthly: 7000000,
+    currency: 'IDR',
     extensionMonthly: 7500000,
-    idealFor: {
-      id: 'Operasional intensif yang mengeksekusi banyak modul secara paralel setiap bulan.',
-      en: 'Intensive operations running many modules in parallel every month.',
-    },
-    deliverables: {
-      id: [
-        '100 Jam kuota kerja efektif per bulan',
-        '1 Junior Full-Stack Developer teralokasi',
-        'Termasuk Project Management + QA Lite',
-        'Prioritas perbaikan bug & monitoring produksi',
-        'Roll-over sisa jam hingga 25% ke bulan berikutnya',
-      ],
-      en: [
-        '100 effective work-hour quota per month',
-        '1 allocated Junior Full-Stack Developer',
-        'Includes Project Management + QA Lite',
-        'Priority bug fixes & production monitoring',
-        'Roll-over of unused hours up to 25% to the next month',
-      ],
-    },
+    idealFor:
+      'Operasional intensif yang mengeksekusi banyak modul secara paralel setiap bulan.',
+    deliverables: [
+      '100 Jam kuota kerja efektif per bulan',
+      '1 Junior Full-Stack Developer teralokasi',
+      'Termasuk Project Management + QA Lite',
+      'Prioritas perbaikan bug & monitoring produksi',
+      'Roll-over sisa jam hingga 25% ke bulan berikutnya',
+    ],
   },
 ];
 
-export const LEVEL_TIERS: PricingTier[] = [
+/** Paket pasar global (mode EN — USD). */
+export const GLOBAL_PLANS: TeamPlan[] = [
+  {
+    id: 'essential-pod',
+    levelTag: 'Team Pod',
+    name: 'Essential Pod',
+    hoursPerMonth: 60,
+    hoursLabel: '40–60 hrs/mo',
+    teamComposition: '1 Dedicated/Fractional Developer + Managed PM & QA',
+    priceMonthly: 2000,
+    currency: 'USD',
+    extensionMonthly: 2200,
+    idealFor:
+      'Early-stage teams that need a dedicated/fractional developer with managed PM & QA to ship their first core system.',
+    deliverables: [
+      '40–60 effective work-hour quota per month',
+      '1 dedicated/fractional full-stack developer allocated',
+      'Managed Project Management + QA',
+      'Weekly sprint progress report',
+      'Roll-over of unused hours up to 25% to the next month',
+    ],
+  },
+  {
+    id: 'growth-pod',
+    levelTag: 'Team Pod',
+    name: 'Growth Pod',
+    hoursPerMonth: 120,
+    hoursLabel: '80–120 hrs/mo',
+    teamComposition: 'Mid-Senior Squad + Dedicated PM & QA',
+    priceMonthly: 3000,
+    currency: 'USD',
+    extensionMonthly: 3300,
+    popular: true,
+    idealFor:
+      'Growing companies that need a mid-senior squad to build a mini-ERP, CRM, multi-warehouse management, and API integrations.',
+    deliverables: [
+      '80–120 effective work-hour quota per month',
+      'Mid-senior squad allocated to your project',
+      'Dedicated Project Management + QA',
+      'Priority bug fixes & production monitoring',
+      'Roll-over of unused hours up to 25% to the next month',
+    ],
+  },
+  {
+    id: 'enterprise-pod',
+    levelTag: 'Team Pod',
+    name: 'Enterprise Pod',
+    hoursPerMonth: 160,
+    hoursLabel: 'Full Squad',
+    teamComposition: '2–3 Mid-Senior Developers + Dedicated PM, QA & DevOps',
+    priceMonthly: 5000,
+    currency: 'USD',
+    extensionMonthly: 5500,
+    idealFor:
+      'Scale-ups running multiple modules in parallel that need a full squad with DevOps coverage.',
+    deliverables: [
+      'Full-squad capacity for parallel modules',
+      '2–3 mid-senior developers allocated',
+      'Dedicated Project Management, QA & DevOps',
+      'Scalable architecture & complete technical documentation',
+      'Roll-over of unused hours up to 25% to the next month',
+    ],
+  },
+];
+
+/** Paket level lanjutan (hanya pasar lokal / mode ID). */
+export const LOCAL_LEVEL_PLANS: TeamPlan[] = [
   {
     id: 'advance',
-    level: 'Advance',
-    name: { id: 'Advance Level', en: 'Advance Level' },
+    levelTag: 'Advance Level',
+    name: 'Advance Level',
     hoursPerMonth: 0,
-    teamComposition: {
-      id: 'Advance Developer + Project Management & QA Lite',
-      en: 'Advance Developer + Project Management & QA Lite',
-    },
+    hoursLabel: 'Kuota jam fleksibel',
+    teamComposition: 'Advance Developer + Project Management & QA Lite',
     priceMonthly: 5000000,
+    currency: 'IDR',
     startFrom: true,
-    idealFor: {
-      id: 'Bisnis dengan alur kerja kompleks yang butuh developer berpengalaman arsitektur sistem.',
-      en: 'Businesses with complex workflows that need a developer experienced in system architecture.',
-    },
-    deliverables: {
-      id: [
-        'Kuota jam fleksibel — mulai dari paket Junior',
-        'Advance Developer berpengalaman arsitektur bisnis',
-        'Termasuk Project Management + QA Lite',
-        'Optimasi performa & integrasi API pihak ketiga',
-        'Roll-over sisa jam hingga 25% ke bulan berikutnya',
-      ],
-      en: [
-        'Flexible hour quota — starting from the Junior package',
-        'Advance Developer experienced in business architecture',
-        'Includes Project Management + QA Lite',
-        'Performance optimization & third-party API integration',
-        'Roll-over of unused hours up to 25% to the next month',
-      ],
-    },
+    idealFor:
+      'Bisnis dengan alur kerja kompleks yang butuh developer berpengalaman arsitektur sistem.',
+    deliverables: [
+      'Kuota jam fleksibel — mulai dari paket Junior',
+      'Advance Developer berpengalaman arsitektur bisnis',
+      'Termasuk Project Management + QA Lite',
+      'Optimasi performa & integrasi API pihak ketiga',
+      'Roll-over sisa jam hingga 25% ke bulan berikutnya',
+    ],
   },
   {
     id: 'pro',
-    level: 'Pro',
-    name: { id: 'Pro Level', en: 'Pro Level' },
+    levelTag: 'Pro Level',
+    name: 'Pro Level',
     hoursPerMonth: 0,
-    teamComposition: {
-      id: 'Senior / Pro Developer + Project Management & QA Lite',
-      en: 'Senior / Pro Developer + Project Management & QA Lite',
-    },
+    hoursLabel: 'Kuota jam fleksibel',
+    teamComposition: 'Senior / Pro Developer + Project Management & QA Lite',
     priceMonthly: 9000000,
+    currency: 'IDR',
     startFrom: true,
-    idealFor: {
-      id: 'Perusahaan skala menengah dengan trafik tinggi dan integrasi sistem yang kompleks.',
-      en: 'Mid-size companies with high traffic and complex system integrations.',
-    },
-    deliverables: {
-      id: [
-        'Kuota jam fleksibel — mulai dari paket Junior',
-        'Senior Developer atau kombinasi Frontend & Backend',
-        'Termasuk Project Management + QA Lite',
-        'Arsitektur skalabilitas & dokumentasi teknis lengkap',
-        'Roll-over sisa jam hingga 25% ke bulan berikutnya',
-      ],
-      en: [
-        'Flexible hour quota — starting from the Junior package',
-        'Senior Developer or a Frontend & Backend combination',
-        'Includes Project Management + QA Lite',
-        'Scalable architecture & complete technical documentation',
-        'Roll-over of unused hours up to 25% to the next month',
-      ],
-    },
+    idealFor:
+      'Perusahaan skala menengah dengan trafik tinggi dan integrasi sistem yang kompleks.',
+    deliverables: [
+      'Kuota jam fleksibel — mulai dari paket Junior',
+      'Senior Developer atau kombinasi Frontend & Backend',
+      'Termasuk Project Management + QA Lite',
+      'Arsitektur skalabilitas & dokumentasi teknis lengkap',
+      'Roll-over sisa jam hingga 25% ke bulan berikutnya',
+    ],
   },
 ];
 
 export const QA_PACKAGES: QaPackage[] = [
-  { id: 'qa-lite', name: 'QA Lite', testCases: { id: '100 Test Case', en: '100 Test Cases' }, price: 250000 },
-  { id: 'qa-advance', name: 'QA Advance', testCases: { id: '250 Test Case', en: '250 Test Cases' }, price: 600000 },
-  { id: 'qa-pro', name: 'QA Pro', testCases: { id: '> 500 Test Case', en: '> 500 Test Cases' }, price: 1000000 },
+  { id: 'qa-lite', name: 'QA Lite', testCases: { id: '100 Test Case', en: '100 Test Cases' }, priceIdr: 250000, priceUsd: 15 },
+  { id: 'qa-advance', name: 'QA Advance', testCases: { id: '250 Test Case', en: '250 Test Cases' }, priceIdr: 600000, priceUsd: 40 },
+  { id: 'qa-pro', name: 'QA Pro', testCases: { id: '> 500 Test Case', en: '> 500 Test Cases' }, priceIdr: 1000000, priceUsd: 65 },
 ];
 
 export const FAQ_ITEMS: FaqItem[] = [

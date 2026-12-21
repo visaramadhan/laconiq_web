@@ -11,7 +11,7 @@ import { PortfolioSection } from './components/sections/PortfolioSection';
 import { PricingSection } from './components/sections/PricingSection';
 import { ProblemSolutionSection } from './components/sections/ProblemSolutionSection';
 import { TrustSlaSection } from './components/sections/TrustSlaSection';
-import { PricingTier, formatRupiah } from './data/laconiqData';
+import { TeamPlan, formatPlanPrice } from './data/laconiqData';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useLanguage } from './i18n/LanguageProvider';
 import { AcademyPage } from './pages/AcademyPage';
@@ -44,7 +44,7 @@ export default function App() {
     }
     document.title =
       lang === 'en'
-        ? 'LACONIQ — Dedicated Tech Team Subscription from Rp 3M/Month | Build. Grow. Impact.'
+        ? 'LACONIQ — Dedicated Tech Team Subscription from $2,000/Month | Build. Grow. Impact.'
         : 'LACONIQ — Tim IT Berlangganan Mulai Rp 3 Juta/Bulan | Build. Grow. Impact.';
   }, [lang, isPortfolioPage, isAcademyPage]);
 
@@ -68,14 +68,17 @@ export default function App() {
     setAuditModalOpen(true);
   };
 
-  const handleSelectPlan = (tier: PricingTier) => {
-    const priceLabel = tier.startFrom
-      ? `Mulai ${formatRupiah(tier.priceMonthly)}/bln`
-      : `${formatRupiah(tier.priceMonthly)}/bln`;
-    const hoursLabel = tier.hoursPerMonth ? ` · ${tier.hoursPerMonth} Jam/Bln` : '';
-    handleOpenAuditModal(
-      `Tertarik Paket ${tier.name[lang]} (${tier.level} Level${hoursLabel} · ${priceLabel})`
-    );
+  const handleSelectPlan = (plan: TeamPlan) => {
+    const price = formatPlanPrice(plan.priceMonthly, plan.currency);
+    const note =
+      lang === 'en'
+        ? `Interested in the ${plan.name} package (${plan.levelTag} · ${plan.hoursLabel} · ${
+            plan.startFrom ? 'From ' : ''
+          }${price}/month)`
+        : `Tertarik Paket ${plan.name} (${plan.levelTag} · ${plan.hoursLabel} · ${
+            plan.startFrom ? 'Mulai ' : ''
+          }${price}/bln)`;
+    handleOpenAuditModal(note);
   };
 
   const handleOpenCustomProject = () => {

@@ -2,12 +2,12 @@ import React, { useMemo, useState } from 'react';
 import { ArrowRight, Check, MessageSquare, RotateCcw } from 'lucide-react';
 import {
   ESTIMATOR_FEATURES,
-  PRICING_TIERS,
+  GLOBAL_PLANS,
+  LOCAL_PLANS,
   buildWhatsAppUrl,
   formatHourlyCost,
   formatHourlyRate,
-  formatRupiah,
-  formatUsdApprox,
+  formatPlanPrice,
 } from '../../data/laconiqData';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import type { LS } from '../../i18n/types';
@@ -86,16 +86,18 @@ export const FeatureEstimatorSection: React.FC<FeatureEstimatorSectionProps> = (
     const picked = ESTIMATOR_FEATURES.filter((f) => selectedIds.includes(f.id));
     const hours = picked.reduce((sum, item) => sum + item.hours, 0);
 
-    let tier = PRICING_TIERS[0];
+    // Pool paket mengikuti bahasa aktif (ID: IDR, EN: USD).
+    const tierPool = lang === 'en' ? GLOBAL_PLANS : LOCAL_PLANS;
+    const maxHours = tierPool[tierPool.length - 1].hoursPerMonth;
+
+    let tier = tierPool[0];
     let months = 1;
 
-    if (hours > 70 && hours <= 100) {
-      tier = PRICING_TIERS[2];
-    } else if (hours > 40 && hours <= 70) {
-      tier = PRICING_TIERS[1];
-    } else if (hours > 100) {
-      tier = PRICING_TIERS[2];
-      months = Math.ceil(hours / 100);
+    if (hours > maxHours) {
+      tier = tierPool[tierPool.length - 1];
+      months = Math.ceil(hours / maxHours);
+    } else {
+      tier = tierPool.find((plan) => hours <= plan.hoursPerMonth) ?? tierPool[tierPool.length - 1];
     }
 
     return {
@@ -104,7 +106,7 @@ export const FeatureEstimatorSection: React.FC<FeatureEstimatorSectionProps> = (
       recommendedTier: tier,
       overflowMonths: months,
     };
-  }, [selectedIds]);
+  }, [selectedIds, lang]);
 
   const remainingBuffer =
     totalHours > 0 && totalHours <= recommendedTier.hoursPerMonth
@@ -118,8 +120,8 @@ export const FeatureEstimatorSection: React.FC<FeatureEstimatorSectionProps> = (
 
   const whatsappEstimateUrl = buildWhatsAppUrl(
     lang === 'en'
-      ? `Hello LACONIQ team, I just tried the Feature Estimator on your website.\n\nTotal Estimate: ${totalHours} Hours\nRecommended Package: ${recommendedTier.name[lang]}\nSelected features:\n${featureSummaryText}\n\nCould you help schedule a technical discussion?`
-      : `Halo Tim LACONIQ, saya baru mencoba Simulasi Fitur di website.\n\nTotal Estimasi: ${totalHours} Jam\nRekomendasi Paket: ${recommendedTier.name[lang]}\nFitur yang dipilih:\n${featureSummaryText}\n\nBisa bantu jadwalkan diskusi teknis?`
+      ? `Hello LACONIQ team, I just tried the Feature Estimator on your website.\n\nTotal Estimate: ${totalHours} Hours\nRecommended Package: ${recommendedTier.name} (${formatPlanPrice(recommendedTier.priceMonthly, recommendedTier.currency)}/month)\nSelected features:\n${featureSummaryText}\n\nCould you help schedule a technical discussion?`
+      : `Halo Tim LACONIQ, saya baru mencoba Simulasi Fitur di website.\n\nTotal Estimasi: ${totalHours} Jam\nRekomendasi Paket: ${recommendedTier.name} (${formatPlanPrice(recommendedTier.priceMonthly, recommendedTier.currency)}/bln)\nFitur yang dipilih:\n${featureSummaryText}\n\nBisa bantu jadwalkan diskusi teknis?`
   );
 
   return (
@@ -290,21 +292,17 @@ export const FeatureEstimatorSection: React.FC<FeatureEstimatorSectionProps> = (
 
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-xl font-bold text-[#F8FAFC]">
-                      {recommendedTier.name[lang]}
+                      {recommendedTier.name}
                     </h3>
                     <p className="font-mono text-base font-semibold text-[#14B8A6] tabular-nums">
-                      {COPY.startFrom[lang]} {formatRupiah(recommendedTier.priceMonthly)}/bln
+                      {COPY.startFrom[lang]}{' '}
+                      {formatPlanPrice(recommendedTier.priceMonthly, recommendedTier.currency)}
+                      {lang === 'en' ? '/month' : '/bln'}
                     </p>
                   </div>
 
-                  {lang === 'en' && (
-                    <p className="font-mono text-xs text-slate-400 tabular-nums">
-                      {formatUsdApprox(recommendedTier.priceMonthly)}
-                    </p>
-                  )}
-
                   <p className="text-xs text-slate-300 leading-relaxed">
-                    {recommendedTier.teamComposition[lang]}
+                    {recommendedTier.teamComposition}
                   </p>
 
                   {totalHours <= recommendedTier.hoursPerMonth ? (
@@ -344,10 +342,10 @@ export const FeatureEstimatorSection: React.FC<FeatureEstimatorSectionProps> = (
                     onClick={() =>
                       onOpenAuditModal(
                         lang === 'en'
-                          ? `Feature Estimate: ${totalHours} Hours (${recommendedTier.name[lang]}) — ${selectedFeatures
+                          ? `Feature Estimate: ${totalHours} Hours (${recommendedTier.name}) — ${selectedFeatures
                               .map((f) => f.name[lang])
                               .join(', ')}`
-                          : `Simulasi Fitur: ${totalHours} Jam (${recommendedTier.name[lang]}) — ${selectedFeatures
+                          : `Simulasi Fitur: ${totalHours} Jam (${recommendedTier.name}) — ${selectedFeatures
                               .map((f) => f.name[lang])
                               .join(', ')}`
                       )

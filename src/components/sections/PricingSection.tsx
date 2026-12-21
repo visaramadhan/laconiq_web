@@ -1,23 +1,26 @@
 import React from 'react';
 import { ArrowRight, Check, Info, ShieldCheck, Users } from 'lucide-react';
 import {
-  LEVEL_TIERS,
-  PRICING_TIERS,
-  PricingTier,
+  GLOBAL_PLANS,
+  LOCAL_LEVEL_PLANS,
+  LOCAL_PLANS,
   QA_PACKAGES,
   QA_TESTCASE_ADDON_RATE,
+  QA_TESTCASE_ADDON_RATE_USD,
   ROLE_RATES,
+  TeamPlan,
   formatHourlyCost,
   formatHourlyRate,
+  formatPlanPrice,
   formatRoleRate,
   formatRupiah,
-  formatUsdApprox,
+  formatUsd,
 } from '../../data/laconiqData';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import type { LS } from '../../i18n/types';
 
 interface PricingSectionProps {
-  onSelectPlan: (tier: PricingTier) => void;
+  onSelectPlan: (plan: TeamPlan) => void;
   onOpenCustomProject: () => void;
 }
 
@@ -31,9 +34,7 @@ const COPY: Record<string, LS> = {
     id: 'Seluruh paket sudah termasuk Project Management & QA Lite, tanpa biaya rekrutmen. Minimum langganan 3 bulan, tanpa komitmen modal besar di awal.',
     en: 'Every package already includes Project Management & QA Lite, with no recruiting cost. Minimum 3-month subscription, with no large upfront commitment.',
   },
-  hoursPerMonth: { id: 'Jam/Bln', en: 'hrs/mo' },
   mostPopular: { id: 'Paling Populer', en: 'Most Popular' },
-  levelSuffix: { id: 'Level', en: 'Level' },
   perMonth: { id: '/bulan', en: '/month' },
   startFrom: { id: 'Mulai', en: 'From' },
   startFromBadge: { id: 'Mulai Dari', en: 'Start From' },
@@ -78,6 +79,8 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   onOpenCustomProject,
 }) => {
   const { lang } = useLanguage();
+  // Data harga dipisah eksplisit per bahasa (bukan konversi kurs).
+  const plans = lang === 'en' ? GLOBAL_PLANS : LOCAL_PLANS;
 
   return (
     <section id="harga" className="py-20 lg:py-24 bg-[#0F172A]">
@@ -91,9 +94,9 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           <p className="mt-3 text-base text-slate-300 leading-relaxed">{COPY.subtitle[lang]}</p>
         </div>
 
-        {/* 3 Paket Junior */}
+        {/* 3 Paket Utama (Junior pada mode ID, Team Pod pada mode EN) */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-          {PRICING_TIERS.map((tier) => {
+          {plans.map((tier) => {
             const isPopular = Boolean(tier.popular);
             return (
               <div
@@ -107,7 +110,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-3">
                     <span className="font-mono text-xs font-semibold text-[#14B8A6] tabular-nums">
-                      {tier.hoursPerMonth} {COPY.hoursPerMonth[lang]}
+                      {tier.hoursLabel}
                     </span>
                     {isPopular && (
                       <span className="text-xs font-semibold text-[#0F172A] bg-[#10B981] px-2.5 py-0.5 rounded-md whitespace-nowrap">
@@ -117,30 +120,25 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   </div>
 
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
-                    {tier.level} {COPY.levelSuffix[lang]}
+                    {tier.levelTag}
                   </p>
-                  <h3 className="text-2xl font-bold text-[#F8FAFC] mt-0.5">{tier.name[lang]}</h3>
+                  <h3 className="text-2xl font-bold text-[#F8FAFC] mt-0.5">{tier.name}</h3>
                   <p className="text-sm font-medium text-[#14B8A6] mt-1">
-                    {tier.teamComposition[lang]}
+                    {tier.teamComposition}
                   </p>
 
                   <div className="mt-6 pb-6 border-b border-[#334155]">
                     <div className="flex items-baseline gap-1.5">
                       <span className="font-mono text-3xl sm:text-4xl font-bold text-[#F8FAFC] tabular-nums">
-                        {formatRupiah(tier.priceMonthly)}
+                        {formatPlanPrice(tier.priceMonthly, tier.currency)}
                       </span>
                       <span className="text-sm text-slate-300">{COPY.perMonth[lang]}</span>
                     </div>
-                    {lang === 'en' && (
-                      <p className="font-mono text-xs text-slate-400 mt-1 tabular-nums">
-                        {formatUsdApprox(tier.priceMonthly)}
-                      </p>
-                    )}
                     {tier.extensionMonthly && (
                       <p className="text-xs text-slate-300 mt-2">
                         {COPY.extensionLabel[lang]}{' '}
                         <span className="text-[#10B981] font-medium">
-                          {formatRupiah(tier.extensionMonthly)}
+                          {formatPlanPrice(tier.extensionMonthly, tier.currency)}
                           {COPY.perMonth[lang]}
                         </span>
                       </p>
@@ -148,10 +146,10 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   </div>
 
                   <p className="mt-5 text-sm text-slate-200 leading-relaxed">
-                    {tier.idealFor[lang]}
+                    {tier.idealFor}
                   </p>
 
-                  <DeliverableList items={tier.deliverables[lang]} />
+                  <DeliverableList items={tier.deliverables} />
                 </div>
 
                 <div className="mt-8 pt-4">
@@ -165,7 +163,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                     }`}
                   >
                     <span>
-                      {COPY.choosePlan[lang]} {tier.name[lang]}
+                      {COPY.choosePlan[lang]} {tier.name}
                     </span>
                     <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
                   </button>
@@ -175,63 +173,60 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           })}
         </div>
 
-        {/* Advance & Pro Level */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mt-6">
-          {LEVEL_TIERS.map((tier) => (
-            <div
-              key={tier.id}
-              className="rounded-xl p-6 sm:p-8 flex flex-col justify-between bg-[#334155]/25 border border-[#334155]"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="text-xs font-semibold uppercase tracking-wide text-[#14B8A6]">
-                    {tier.level} {COPY.levelSuffix[lang]}
-                  </span>
-                  <span className="text-xs font-semibold text-[#0F172A] bg-[#14B8A6] px-2.5 py-0.5 rounded-md whitespace-nowrap">
-                    {COPY.startFromBadge[lang]}
-                  </span>
-                </div>
-
-                <h3 className="text-2xl font-bold text-[#F8FAFC]">{tier.name[lang]}</h3>
-                <p className="text-sm font-medium text-[#14B8A6] mt-1">
-                  {tier.teamComposition[lang]}
-                </p>
-
-                <div className="mt-6 pb-6 border-b border-[#334155]">
-                  <div className="flex items-baseline gap-1.5">
-                    <span className="text-sm text-slate-300">{COPY.startFrom[lang]}</span>
-                    <span className="font-mono text-3xl sm:text-4xl font-bold text-[#F8FAFC] tabular-nums">
-                      {formatRupiah(tier.priceMonthly)}
+        {/* Advance & Pro Level — hanya pasar lokal (mode ID) */}
+        {lang === 'id' && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch mt-6">
+            {LOCAL_LEVEL_PLANS.map((tier) => (
+              <div
+                key={tier.id}
+                className="rounded-xl p-6 sm:p-8 flex flex-col justify-between bg-[#334155]/25 border border-[#334155]"
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="text-xs font-semibold uppercase tracking-wide text-[#14B8A6]">
+                      {tier.levelTag}
                     </span>
-                    <span className="text-sm text-slate-300">{COPY.perMonth[lang]}</span>
+                    <span className="text-xs font-semibold text-[#0F172A] bg-[#14B8A6] px-2.5 py-0.5 rounded-md whitespace-nowrap">
+                      {COPY.startFromBadge[lang]}
+                    </span>
                   </div>
-                  {lang === 'en' && (
-                    <p className="font-mono text-xs text-slate-400 mt-1 tabular-nums">
-                      {formatUsdApprox(tier.priceMonthly)}
-                    </p>
-                  )}
+
+                  <h3 className="text-2xl font-bold text-[#F8FAFC]">{tier.name}</h3>
+                  <p className="text-sm font-medium text-[#14B8A6] mt-1">
+                    {tier.teamComposition}
+                  </p>
+
+                  <div className="mt-6 pb-6 border-b border-[#334155]">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-sm text-slate-300">{COPY.startFrom[lang]}</span>
+                      <span className="font-mono text-3xl sm:text-4xl font-bold text-[#F8FAFC] tabular-nums">
+                        {formatPlanPrice(tier.priceMonthly, tier.currency)}
+                      </span>
+                      <span className="text-sm text-slate-300">{COPY.perMonth[lang]}</span>
+                    </div>
+                  </div>
+
+                  <p className="mt-5 text-sm text-slate-200 leading-relaxed">{tier.idealFor}</p>
+
+                  <DeliverableList items={tier.deliverables} />
                 </div>
 
-                <p className="mt-5 text-sm text-slate-200 leading-relaxed">{tier.idealFor[lang]}</p>
-
-                <DeliverableList items={tier.deliverables[lang]} />
+                <div className="mt-8 pt-4">
+                  <button
+                    type="button"
+                    onClick={() => onSelectPlan(tier)}
+                    className="w-full whitespace-nowrap inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-lg transition-colors duration-150 cursor-pointer bg-[#0F172A] hover:bg-[#334155]/60 text-[#F8FAFC] border border-[#334155]"
+                  >
+                    <span>
+                      {COPY.choosePlan[lang]} {tier.name}
+                    </span>
+                    <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </button>
+                </div>
               </div>
-
-              <div className="mt-8 pt-4">
-                <button
-                  type="button"
-                  onClick={() => onSelectPlan(tier)}
-                  className="w-full whitespace-nowrap inline-flex items-center justify-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-lg transition-colors duration-150 cursor-pointer bg-[#0F172A] hover:bg-[#334155]/60 text-[#F8FAFC] border border-[#334155]"
-                >
-                  <span>
-                    {COPY.choosePlan[lang]} {tier.name[lang]}
-                  </span>
-                  <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
 
         {/* Paket Tambahan: QA & Add-on Jam Kerja */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
@@ -249,20 +244,18 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   <p className="text-sm font-bold text-[#F8FAFC]">{qa.name}</p>
                   <p className="text-xs text-slate-400 mt-0.5">{qa.testCases[lang]}</p>
                   <p className="font-mono text-lg font-semibold text-[#14B8A6] mt-2 tabular-nums">
-                    {formatRupiah(qa.price)}
+                    {lang === 'en' ? formatUsd(qa.priceUsd) : formatRupiah(qa.priceIdr)}
                   </p>
-                  {lang === 'en' && (
-                    <p className="font-mono text-xs text-slate-400 mt-0.5 tabular-nums">
-                      {formatUsdApprox(qa.price)}
-                    </p>
-                  )}
                 </div>
               ))}
             </div>
             <p className="text-xs text-slate-400 mt-3">
               {COPY.qaAddonLabel[lang]}{' '}
               <span className="font-medium text-slate-300">
-                {formatRupiah(QA_TESTCASE_ADDON_RATE)} {COPY.perTestCase[lang]}
+                {lang === 'en'
+                  ? formatUsd(QA_TESTCASE_ADDON_RATE_USD)
+                  : formatRupiah(QA_TESTCASE_ADDON_RATE)}{' '}
+                {COPY.perTestCase[lang]}
               </span>
             </p>
           </div>

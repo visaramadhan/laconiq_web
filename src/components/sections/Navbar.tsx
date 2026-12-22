@@ -10,6 +10,10 @@ const NAV_LINKS: { href: string; label: LS; badge?: LS }[] = [
   { href: '#simulasi', label: { id: 'Simulasi', en: 'Simulation' } },
   { href: '#harga', label: { id: 'Harga', en: 'Pricing' } },
   { href: '#/portofolio', label: { id: 'Portofolio', en: 'Portfolio' } },
+  {
+    href: '#/digital-marketing',
+    label: { id: 'Digital Marketing', en: 'Digital Marketing' },
+  },
   { href: '#/academy', label: { id: 'Academy', en: 'Academy' }, badge: { id: 'New', en: 'New' } },
 ];
 

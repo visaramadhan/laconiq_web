@@ -2,13 +2,11 @@ import { useEffect, useState } from 'react';
 import { AuditModal } from './components/AuditModal';
 import { SectionDivider } from './components/SectionDivider';
 import { ClientsSection } from './components/sections/ClientsSection';
-import { DigitalMarketingSection } from './components/sections/DigitalMarketingSection';
 import { FaqAndCtaSection } from './components/sections/FaqAndCtaSection';
 import { FeatureEstimatorSection } from './components/sections/FeatureEstimatorSection';
 import { Footer } from './components/sections/Footer';
 import { HeroSection } from './components/sections/HeroSection';
 import { HowItWorksSection } from './components/sections/HowItWorksSection';
-import { MarketingPortfolio } from './components/sections/MarketingPortfolio';
 import { Navbar } from './components/sections/Navbar';
 import { PortfolioSection } from './components/sections/PortfolioSection';
 import { PricingSection } from './components/sections/PricingSection';
@@ -18,10 +16,12 @@ import { TeamPlan, formatPlanPrice } from './data/laconiqData';
 import { useHashRoute } from './hooks/useHashRoute';
 import { useLanguage } from './i18n/LanguageProvider';
 import { AcademyPage } from './pages/AcademyPage';
+import { DigitalMarketingPage } from './pages/DigitalMarketingPage';
 import { PortfolioPage } from './pages/PortfolioPage';
 
 const PORTFOLIO_ROUTE = '/portofolio';
 const ACADEMY_ROUTE = '/academy';
+const DIGITAL_MARKETING_ROUTE = '/digital-marketing';
 
 export default function App() {
   const [auditModalOpen, setAuditModalOpen] = useState(false);
@@ -30,7 +30,8 @@ export default function App() {
   const route = useHashRoute();
   const isPortfolioPage = route === PORTFOLIO_ROUTE;
   const isAcademyPage = route === ACADEMY_ROUTE;
-  const isSubPage = isPortfolioPage || isAcademyPage;
+  const isDigitalMarketingPage = route === DIGITAL_MARKETING_ROUTE;
+  const isSubPage = isPortfolioPage || isAcademyPage || isDigitalMarketingPage;
 
   useEffect(() => {
     if (isPortfolioPage) {
@@ -45,13 +46,20 @@ export default function App() {
           : 'Academy — LACONIQ | Bootcamp Katalog & Real-Case IT';
       return;
     }
+    if (isDigitalMarketingPage) {
+      document.title =
+        lang === 'en'
+          ? 'Digital Marketing — LACONIQ | Paid Ads, Social & Performance Growth'
+          : 'Digital Marketing — LACONIQ | Paid Ads, Sosmed & Performance Growth';
+      return;
+    }
     document.title =
       lang === 'en'
         ? 'LACONIQ — Dedicated Tech Team Subscription from $2,000/Month | Build. Grow. Impact.'
         : 'LACONIQ — Tim IT Berlangganan Mulai Rp 3 Juta/Bulan | Build. Grow. Impact.';
-  }, [lang, isPortfolioPage, isAcademyPage]);
+  }, [lang, isPortfolioPage, isAcademyPage, isDigitalMarketingPage]);
 
-  // Saat berpindah halaman: gulir ke atas untuk halaman sub (portofolio/academy),
+  // Saat berpindah halaman: gulir ke atas untuk halaman sub (portofolio/academy/digital-marketing),
   // atau ke anchor section terkait saat kembali ke beranda (mis. #harga).
   useEffect(() => {
     if (isSubPage) {
@@ -98,6 +106,8 @@ export default function App() {
         <PortfolioPage onOpenAuditModal={handleOpenAuditModal} />
       ) : isAcademyPage ? (
         <AcademyPage />
+      ) : isDigitalMarketingPage ? (
+        <DigitalMarketingPage />
       ) : (
         <main className="flex-1">
           <HeroSection />
@@ -111,9 +121,6 @@ export default function App() {
             onSelectPlan={handleSelectPlan}
             onOpenCustomProject={handleOpenCustomProject}
           />
-          <SectionDivider surface="dark" />
-          <DigitalMarketingSection />
-          <MarketingPortfolio />
           <SectionDivider surface="dark" />
           <TrustSlaSection />
           <SectionDivider surface="dark" />

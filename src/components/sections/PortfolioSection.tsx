@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight, ArrowUpRight, Images } from 'lucide-react';
 import { LaconiqLogo } from '../LaconiqLogo';
+import { ClientsSection } from './ClientsSection';
 import { PORTFOLIO_PROJECTS } from '../../data/portfolioData';
 import { useLanguage } from '../../i18n/LanguageProvider';
 import type { LS } from '../../i18n/types';
@@ -88,6 +89,9 @@ export const PortfolioSection: React.FC = () => {
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </a>
         </div>
+
+        {/* Klien Kami — kartu showcase detail di dalam bagian Portofolio / Studi Kasus */}
+        <ClientsSection variant="showcase" />
       </div>
     </section>
   );

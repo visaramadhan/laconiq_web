@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
 import { AuditModal } from './components/AuditModal';
 import { SectionDivider } from './components/SectionDivider';
+import { ClientsSection } from './components/sections/ClientsSection';
+import { DigitalMarketingSection } from './components/sections/DigitalMarketingSection';
 import { FaqAndCtaSection } from './components/sections/FaqAndCtaSection';
 import { FeatureEstimatorSection } from './components/sections/FeatureEstimatorSection';
 import { Footer } from './components/sections/Footer';
 import { HeroSection } from './components/sections/HeroSection';
 import { HowItWorksSection } from './components/sections/HowItWorksSection';
+import { MarketingPortfolio } from './components/sections/MarketingPortfolio';
 import { Navbar } from './components/sections/Navbar';
 import { PortfolioSection } from './components/sections/PortfolioSection';
 import { PricingSection } from './components/sections/PricingSection';
@@ -98,6 +101,7 @@ export default function App() {
       ) : (
         <main className="flex-1">
           <HeroSection />
+          <ClientsSection variant="strip" />
           <SectionDivider surface="dark" />
           <ProblemSolutionSection />
           <SectionDivider surface="dark" />
@@ -107,6 +111,9 @@ export default function App() {
             onSelectPlan={handleSelectPlan}
             onOpenCustomProject={handleOpenCustomProject}
           />
+          <SectionDivider surface="dark" />
+          <DigitalMarketingSection />
+          <MarketingPortfolio />
           <SectionDivider surface="dark" />
           <TrustSlaSection />
           <SectionDivider surface="dark" />
